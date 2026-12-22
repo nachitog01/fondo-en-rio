@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fondo en Río 🌴</title>
+<meta name="theme-color" content="#ff7a59">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sun:#ffd23f; --coral:#ff5e5b; --pink:#ff3d7f; --sea:#00b4a6; --deep:#05668d; --green:#2ec27e;
+    --ink:#1b1b2f; --card:rgba(255,255,255,.93);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:#ff9a5a;overflow-x:hidden}
+
+  /* ---------- Río background ---------- */
+  .bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:linear-gradient(180deg,#ff5e7e 0%,#ff8a5b 28%,#ffc25c 52%,#ffe09a 62%,#4fd1c5 63%,#00a6a6 78%,#05668d 100%)}
+  .sun{position:absolute;left:50%;top:44%;width:46vmin;height:46vmin;transform:translate(-50%,-50%);border-radius:50%;
+    background:radial-gradient(circle,#fff4b8 0%,#ffd23f 55%,rgba(255,210,63,0) 72%);opacity:.95}
+  .skyline{position:absolute;left:0;right:0;bottom:37%;width:100%;height:32vh}
+  .sea-shine{position:absolute;left:0;right:0;top:63%;height:4px;background:rgba(255,255,255,.55);filter:blur(2px)}
+  .calcadao{position:absolute;left:0;right:0;bottom:0;width:100%;height:70px;opacity:.9}
+  .stickers{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+  .stk{position:absolute;font-family:Bungee,sans-serif;font-size:clamp(14px,3.4vw,22px);padding:.35em .7em;border-radius:999px;
+    color:#fff;white-space:nowrap;opacity:.55;box-shadow:0 4px 0 rgba(0,0,0,.18);border:3px solid #fff;
+    animation:float var(--d,14s) ease-in-out infinite alternate}
+  @keyframes float{from{transform:translateY(0) rotate(var(--r,-8deg))}to{transform:translateY(-26px) rotate(calc(var(--r,-8deg) * -1))}}
+
+  /* ---------- layout ---------- */
+  .app{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:18px 14px 110px}
+  header{text-align:center;margin:6px 0 16px}
+  h1{font-family:Bungee,sans-serif;font-size:clamp(34px,10vw,50px);line-height:.95;margin:0;color:#fff;
+    text-shadow:0 4px 0 var(--pink),0 8px 0 rgba(0,0,0,.15);letter-spacing:1px}
+  .sub{color:#fff;font-weight:900;margin-top:8px;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+  .hello{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.9);padding:6px 6px 6px 14px;border-radius:999px;margin-top:12px;font-weight:800}
+  .hello button{border:0;background:#eee;border-radius:999px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+
+  .card{background:var(--card);border-radius:24px;padding:18px;margin:0 0 16px;box-shadow:0 8px 0 rgba(0,0,0,.12);backdrop-filter:blur(6px)}
+  .card h2{font-family:Bungee,sans-serif;font-size:21px;margin:0 0 14px;line-height:1.15}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opt{border:0;border-radius:18px;padding:18px 10px;font:inherit;font-weight:900;font-size:18px;cursor:pointer;color:#fff;
+    min-height:76px;transition:transform .08s;box-shadow:0 5px 0 rgba(0,0,0,.2);word-break:break-word}
+  .opt:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+  .opt.a{background:var(--sea)} .opt.b{background:var(--coral)}
+  .opt.dim{opacity:.4}
+  .opt.sel{outline:4px solid var(--ink);outline-offset:2px}
+  .opt .tick{display:block;font-size:13px;margin-top:4px}
+  .progress{margin-top:14px;font-weight:800;font-size:14px;color:#555}
+  .bar{height:10px;border-radius:99px;background:#eee;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sea),var(--green));border-radius:99px}
+  .missing{font-size:13px;color:#777;margin-top:6px}
+
+  .res{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .col{border-radius:18px;padding:12px;color:#fff}
+  .col.a{background:var(--sea)} .col.b{background:var(--coral)}
+  .col.lose{background:#2b2b3c}
+  .col h3{margin:0 0 4px;font-size:17px;word-break:break-word}
+  .col .n{font-family:Bungee,sans-serif;font-size:30px;line-height:1}
+  .badge{display:inline-block;font-weight:900;font-size:12px;padding:3px 8px;border-radius:99px;margin:6px 0;background:#fff;color:var(--ink)}
+  .lose .badge{background:var(--sun)}
+  .col ul{list-style:none;padding:0;margin:6px 0 0;font-weight:800;font-size:15px}
+  .col li{padding:2px 0}
+  .fondean{margin-top:12px;background:var(--sun);border-radius:16px;padding:12px;font-weight:900;text-align:center;font-size:17px}
+  .fondean b{font-family:Bungee,sans-serif;display:block;font-size:22px}
+
+  .admin-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:2px dashed #ddd}
+  .mini{border:0;border-radius:12px;padding:8px 12px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;background:#eee}
+  .mini.danger{background:#ffe0e0;color:#b00020}
+  .mini.go{background:var(--sun)}
+
+  input{width:100%;font:inherit;font-weight:800;font-size:17px;padding:14px 16px;border-radius:14px;border:3px solid #eee;outline:none;background:#fff}
+  input:focus{border-color:var(--sea)}
+  .big{width:100%;border:0;border-radius:16px;padding:16px;font-family:Bungee,sans-serif;font-size:18px;color:#fff;background:var(--pink);
+    cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.2);margin-top:10px}
+  .big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+  .big:disabled{opacity:.6}
+  .stack>*+*{margin-top:10px}
+  .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+  .vs span{font-family:Bungee,sans-serif;color:#999}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{border:0;border-radius:99px;padding:8px 14px;font:inherit;font-weight:800;background:#f1f1f1;cursor:pointer}
+  .chip .x{margin-left:6px;color:#b00020}
+  .empty{text-align:center;color:#fff;font-weight:900;font-size:18px;text-shadow:0 2px 0 rgba(0,0,0,.2);padding:30px 10px}
+  footer{text-align:center;margin-top:20px}
+  footer button{background:rgba(255,255,255,.75);border:0;border-radius:99px;padding:8px 14px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+  .label{font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:#888}
+
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;
+    font-weight:800;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.on{opacity:1}
+
+  .overlay{position:fixed;inset:0;z-index:40;background:rgba(27,27,47,.75);display:flex;align-items:center;justify-content:center;padding:20px}
+  .pop{background:#fff;border-radius:28px;padding:26px 22px;max-width:420px;width:100%;text-align:center;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  .pop .t{font-family:Bungee,sans-serif;font-size:30px;color:var(--pink);line-height:1}
+  .pop .names{font-weight:900;font-size:22px;margin:14px 0}
+  .confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:45;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true">
+  <div class="sun"></div>
+  <svg class="skyline" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice">
+    <!-- Corcovado con el Cristo -->
+    <path d="M0 300 L0 210 C60 190 110 150 160 110 C190 86 205 70 222 66 C240 70 262 98 300 140 C350 190 420 215 470 230 C500 238 530 250 560 262 L560 300 Z" fill="#7a2e59" opacity=".85"/>
+    <g fill="#5a1f44" transform="translate(222,66)">
+      <rect x="-3" y="-34" width="6" height="34" rx="2"/>
+      <rect x="-22" y="-27" width="44" height="5" rx="2"/>
+      <circle cx="0" cy="-38" r="4"/>
+    </g>
+    <!-- Pan de Azúcar -->
+    <path d="M520 300 L520 250 C560 240 590 200 610 170 C622 150 628 140 640 140 C662 145 676 190 700 240 L720 300 Z" fill="#6b2552" opacity=".9"/>
+    <path d="M690 300 C720 250 760 150 800 95 C820 70 840 62 860 70 C890 90 910 170 935 230 C950 262 975 280 1000 285 L1000 300 Z" fill="#5a1f44"/>
+    <line x1="640" y1="140" x2="820" y2="72" stroke="#3d1430" stroke-width="2"/>
+    <rect x="725" y="100" width="12" height="9" rx="2" fill="#3d1430"/>
+    <!-- palmeras -->
+    <g fill="#2b0f24">
+      <path d="M90 300 C96 250 100 230 96 200 L102 200 C108 232 104 255 98 300 Z"/>
+      <path d="M99 200 C80 185 55 188 40 200 C62 192 82 195 99 203 Z"/>
+      <path d="M99 200 C112 180 140 178 158 190 C136 186 116 192 101 204 Z"/>
+      <path d="M99 200 C92 175 72 165 58 166 C76 174 88 186 97 204 Z"/>
+      <path d="M99 200 C110 172 130 162 148 164 C128 172 112 186 102 204 Z"/>
+      <path d="M930 300 C936 260 942 238 940 215 L946 215 C949 240 944 262 938 300 Z"/>
+      <path d="M943 215 C925 200 900 204 886 215 C906 208 926 210 943 218 Z"/>
+      <path d="M943 215 C956 196 984 194 1000 205 C980 202 960 208 945 220 Z"/>
+      <path d="M943 215 C938 190 920 182 905 184 C922 190 933 202 941 218 Z"/>
+    </g>
+  </svg>
+  <div class="sea-shine"></div>
+  <svg class="calcadao" viewBox="0 0 200 70" preserveAspectRatio="none">
+    <defs>
+      <pattern id="w" width="40" height="70" patternUnits="userSpaceOnUse">
+        <rect width="40" height="70" fill="#f7f1e3"/>
+        <path d="M0 18 Q10 6 20 18 T40 18 L40 34 Q30 22 20 34 T0 34 Z" fill="#222"/>
+        <path d="M0 52 Q10 40 20 52 T40 52 L40 68 Q30 56 20 68 T0 68 Z" fill="#222"/>
+      </pattern>
+    </defs>
+    <rect width="200" height="70" fill="url(#w)"/>
+  </svg>
+</div>
+<div class="stickers" id="stickers" aria-hidden="true"></div>
+
+<div class="app">
+  <header>
+    <h1>FONDO<br>EN RÍO</h1>
+    <div class="sub">Votá. Si perdés, fondeás. 🍻🌴</div>
+    <div id="hello"></div>
+  </header>
+  <div id="adminBox"></div>
+  <div id="list"></div>
+  <footer><button id="adminBtn">⚙️ Soy admin</button></footer>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="modal"></div>
+
+<script>
+const NAMES = ["Goggins","John Cena","Sonny Bill","Messi","Buckethead","Trump","Doble eje","Ragnar","Goku","Tommy Shelby","McGregor","Cartman","ElRubius","Spiderman"];
+const COLORS = ["#ff3d7f","#00b4a6","#05668d","#ff5e5b","#2ec27e","#8a4fff","#ff9f1c","#e71d36"];
+
+// ---------- stickers de fondo ----------
+(function(){
+  const box = document.getElementById('stickers');
+  const cols = 3, rows = Math.ceil(NAMES.length / cols);
+  NAMES.forEach((n,i)=>{
+    const el = document.createElement('div');
+    el.className='stk'; el.textContent=n;
+    const c=i%cols, r=Math.floor(i/cols);
+    el.style.left = (4 + c*33 + (r%2?10:0) + Math.random()*6) + '%';
+    el.style.top  = (4 + r*(90/rows) + Math.random()*4) + '%';
+    el.style.background = COLORS[i%COLORS.length];
+    el.style.setProperty('--r', (Math.random()*16-8).toFixed(1)+'deg');
+    el.style.setProperty('--d', (9+Math.random()*9).toFixed(1)+'s');
+    el.style.animationDelay = (-Math.random()*10).toFixed(1)+'s';
+    box.appendChild(el);
+  });
+})();
+
+// ---------- estado ----------
+const LS = { get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}} };
+let me = LS.get('fr_me', null);          // {id,name}
+let pin = LS.get('fr_pin', null);
+let myVotes = LS.get('fr_votes', {});
+let seen = LS.get('fr_seen', null);      // categorías ya celebradas
+let state = null, lastTs = 0, busy = false;
+
+const $ = (id)=>document.getElementById(id);
+const esc = (s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2400); }
+
+async function api(body){
+  const r = await fetch('/api/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,pid:me?.id,pin})});
+  const j = await r.json().catch(()=>({error:'Error de conexión'}));
+  if(!r.ok){
+    if(j.relogin){ me=null; LS.set('fr_me',null); askName(); }
+    throw new Error(j.error||'Error');
+  }
+  if(j.myVotes){ myVotes=j.myVotes; LS.set('fr_votes',myVotes); }
+  if(j.me && j.myName){ me={id:j.me,name:j.myName}; LS.set('fr_me',me); }
+  apply(j);
+  return j;
+}
+
+async function poll(){
+  if(document.hidden || busy) return;
+  try{
+    const r = await fetch('/api/state',{cache:'no-store'});
+    if(r.ok){ const j=await r.json(); if(j.ts>=lastTs) apply(j); }
+  }catch{}
+}
+
+function apply(j){
+  lastTs = Math.max(lastTs, j.ts||0);
+  state = j;
+  if(me && !j.players.find(p=>p.id===me.id)){ me=null; LS.set('fr_me',null); askName(); }
+  render();
+  celebrate();
+}
+
+// ---------- render ----------
+let lastKey='';
+function render(){
+  const key=JSON.stringify([me,pin,myVotes,state&&{...state,ts:0}]);
+  if(key===lastKey) return; lastKey=key;
+  $('hello').innerHTML = me ? `<div class="hello">Hola, ${esc(me.name)} 👋 <button onclick="logout()">No soy yo</button></div>` : '';
+  $('adminBtn').textContent = pin ? '🚪 Salir de admin' : '⚙️ Soy admin';
+  renderAdmin();
+  const list = $('list');
+  if(!state){ list.innerHTML='<div class="empty">Cargando… 🌴</div>'; return; }
+  if(!state.cats.length){ list.innerHTML = `<div class="empty">Todavía no hay categorías.<br>${pin?'Agregá la primera arriba 👆':'Esperá a que los admins agreguen una 😎'}</div>`; return; }
+  list.innerHTML = state.cats.map(c => c.done ? resultCard(c) : voteCard(c)).join('');
+}
+
+function voteCard(c){
+  const mine = myVotes[c.id] && c.voted?.includes(me?.id) ? myVotes[c.id] : null;
+  const pct = c.total ? Math.round(c.count/c.total*100) : 0;
+  const btn = (k,label)=>`<button class="opt ${k} ${mine? (mine===k?'sel':'dim') : ''}" onclick="vote('${c.id}','${k}')">${esc(label)}${mine===k?'<span class="tick">✓ Tu voto</span>':''}</button>`;
+  return `<div class="card">
+    <h2>${esc(c.title)}</h2>
+    <div class="opts">${btn('a',c.a)}${btn('b',c.b)}</div>
+    <div class="progress">${mine?'¡Listo! Podés cambiar hasta que voten todos. ':''}${c.count}/${c.total} votaron
+      <div class="bar"><i style="width:${pct}%"></i></div></div>
+    ${c.missing?.length ? `<div class="missing">Faltan: ${c.missing.map(esc).join(', ')}</div>`:''}
+    ${adminRow(c)}
+  </div>`;
+}
+
+function outcome(c){
+  const na=c.va.length, nb=c.vb.length;
+  if(na===nb) return {tie:true, losers:[...c.va,...c.vb]};
+  return na>nb ? {win:'a', lose:'b', losers:c.vb} : {win:'b', lose:'a', losers:c.va};
+}
+
+function resultCard(c){
+  const o = outcome(c);
+  const col = (k,label,names)=>{
+    const lose = !o.tie && o.lose===k, win = !o.tie && o.win===k;
+    return `<div class="col ${k} ${lose?'lose':''}">
+      <h3>${esc(label)}</h3><div class="n">${names.length}</div>
+      <span class="badge">${o.tie?'🤝 Empate':win?'🏆 Ganó':'🍺 Fondea'}</span>
+      <ul>${names.map(n=>`<li>${esc(n)}</li>`).join('') || '<li style="opacity:.7">Nadie</li>'}</ul>
+    </div>`;
+  };
+  let f;
+  if(o.tie) f = c.va.length+c.vb.length ? `<div class="fondean"><b>EMPATE 🍻</b>Fondean todos</div>` : '';
+  else f = o.losers.length ? `<div class="fondean"><b>🍺 FONDEAN</b>${o.losers.map(esc).join(', ')}</div>` : `<div class="fondean">Nadie votó lo que perdió 😇</div>`;
+  return `<div class="card">
+    <h2>${esc(c.title)}</h2>
+    <div class="res">${col('a',c.a,c.va)}${col('b',c.b,c.vb)}</div>
+    ${f}
+    ${c.missing?.length ? `<div class="missing">No votaron: ${c.missing.map(esc).join(', ')}</div>`:''}
+    ${adminRow(c)}
+  </div>`;
+}
+
+function adminRow(c){
+  if(!pin) return '';
+  return `<div class="admin-row">
+    ${!c.done?`<button class="mini go" onclick="adm('reveal','${c.id}','¿Mostrar resultados ya, aunque falte gente?')">👀 Revelar ya</button>`:''}
+    <button class="mini" onclick="adm('resetCat','${c.id}','¿Borrar los votos de esta categoría y votar de nuevo?')">🔄 Reiniciar</button>
+    <button class="mini danger" onclick="adm('delCat','${c.id}','¿Borrar esta categoría?')">🗑️ Borrar</button>
+  </div>`;
+}
+
+function renderAdmin(){
+  const box=$('adminBox');
+  if(!pin){ box.innerHTML=''; return; }
+  if(box.dataset.on==='1'){ // no pisar lo que están escribiendo
+    $('plist').innerHTML = playersHtml(); return;
+  }
+  box.dataset.on='1';
+  box.innerHTML = `<div class="card stack">
+    <div class="label">⚙️ Admin · Nueva categoría</div>
+    <input id="nt" placeholder="Ej: ¿Quién gana una pelea?" maxlength="80">
+    <div class="vs"><input id="na" placeholder="Opción 1" maxlength="40"><span>VS</span><input id="nb" placeholder="Opción 2" maxlength="40"></div>
+    <button class="big" id="addBtn" onclick="addCat()">➕ Agregar</button>
+    <div class="label" style="margin-top:16px">Jugadores (tocá ✕ para sacar a alguien)</div>
+    <div class="chips" id="plist">${playersHtml()}</div>
+  </div>`;
+}
+function playersHtml(){
+  if(!state) return '';
+  if(!state.players.length) return '<span style="color:#888">Nadie entró todavía</span>';
+  return state.players.map(p=>`<button class="chip" onclick="kick('${p.id}','${esc(p.name).replace(/'/g,"\\'")}')">${esc(p.name)}<span class="x">✕</span></button>`).join('');
+}
+
+// ---------- acciones ----------
+async function vote(cid,opt){
+  if(!me) return askName();
+  if(busy) return;
+  busy=true;
+  myVotes[cid]=opt; LS.set('fr_votes',myVotes);
+  const c=state.cats.find(x=>x.id===cid); if(c && !c.voted.includes(me.id)){ c.voted.push(me.id); c.count++; c.missing=c.missing.filter(n=>n!==me.name); }
+  render();
+  try{ await api({type:'vote',cid,opt}); toast('Voto guardado ✅'); }
+  catch(e){ toast(e.message); }
+  busy=false;
+}
+async function addCat(){
+  const title=$('nt').value.trim(), a=$('na').value.trim(), b=$('nb').value.trim();
+  if(!title||!a||!b) return toast('Completá la categoría y las dos opciones');
+  $('addBtn').disabled=true;
+  try{ await api({type:'addCat',title,a,b}); $('nt').value=$('na').value=$('nb').value=''; toast('Categoría agregada 🎉'); }
+  catch(e){ toast(e.message); }
+  $('addBtn').disabled=false;
+}
+async function adm(type,cid,q){
+  if(q && !confirm(q)) return;
+  try{ await api({type,cid}); toast('Listo ✅'); }catch(e){ toast(e.message); }
+}
+async function kick(pid,name){
+  if(!confirm(`¿Sacar a ${name}? Ya no va a contar para "todos votaron".`)) return;
+  try{ await api({type:'delPlayer',target:pid}); toast('Listo ✅'); }catch(e){ toast(e.message); }
+}
+function logout(){ me=null; LS.set('fr_me',null); myVotes={}; LS.set('fr_votes',{}); askName(); render(); }
+
+$('adminBtn').onclick = async ()=>{
+  if(pin){ pin=null; LS.set('fr_pin',null); $('adminBox').dataset.on=''; render(); return; }
+  const p = prompt('Código de admin');
+  if(!p) return;
+  pin=p.trim();
+  try{ await api({type:'checkPin'}); LS.set('fr_pin',pin); toast('Modo admin activado ⚙️'); }
+  catch(e){ pin=null; toast(e.message); }
+  render();
+};
+
+// ---------- entrar con nombre ----------
+function askName(){
+  const names = state?.players?.map(p=>p.name) || [];
+  $('modal').innerHTML = `<div class="overlay"><div class="pop stack">
+    <div class="t">¿QUIÉN SOS?</div>
+    <div style="font-weight:800;color:#666">Poné tu nombre para votar</div>
+    <input id="nm" placeholder="Tu nombre" maxlength="24" autocomplete="name">
+    <button class="big" id="go">ENTRAR 🌴</button>
+    ${names.length?`<div class="label" style="margin-top:14px">¿Ya entraste? Tocá tu nombre</div><div class="chips" style="justify-content:center">${names.map(n=>`<button class="chip" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
+  </div></div>`;
+  const go = async (name)=>{
+    name=(name||'').trim(); if(!name) return toast('Poné tu nombre');
+    $('go').disabled=true;
+    try{ await api({type:'join',name}); $('modal').innerHTML=''; toast(`¡Bienvenido, ${me.name}! 🍻`); }
+    catch(e){ toast(e.message); $('go').disabled=false; }
+  };
+  $('go').onclick=()=>go($('nm').value);
+  $('nm').onkeydown=(e)=>{ if(e.key==='Enter') go($('nm').value); };
+  document.querySelectorAll('#modal .chip').forEach(b=>b.onclick=()=>go(b.dataset.n));
+  setTimeout(()=>$('nm')?.focus(),100);
+}
+
+// ---------- festejo cuando se cierra una votación ----------
+function celebrate(){
+  if(!state) return;
+  const done = state.cats.filter(c=>c.done);
+  if(seen===null){ seen=done.map(c=>c.id); LS.set('fr_seen',seen); return; } // primera carga: no festejar lo viejo
+  const fresh = done.find(c=>!seen.includes(c.id));
+  if(!fresh || $('modal').innerHTML) return;
+  seen.push(fresh.id); LS.set('fr_seen',seen);
+  const o = outcome(fresh);
+  const iLose = me && o.losers.includes(me.name);
+  confetti();
+  $('modal').innerHTML = `<div class="overlay" onclick="this.parentNode.innerHTML=''"><div class="pop">
+    <div style="font-weight:900;color:#888">${esc(fresh.title)}</div>
+    <div class="t" style="margin-top:8px">${o.tie?'EMPATE 🍻':'🍺 FONDEAN'}</div>
+    <div class="names">${o.tie?'Fondean todos':o.losers.length?o.losers.map(esc).join(', '):'Nadie 😇'}</div>
+    ${iLose?'<div style="font-weight:900;color:var(--pink)">¡Vos también! Arriba ese vaso 🍻</div>':''}
+    <button class="big" style="margin-top:16px">VER RESULTADOS</button>
+  </div></div>`;
+}
+function confetti(){
+  for(let i=0;i<80;i++){
+    const d=document.createElement('div'); d.className='confetti';
+    d.style.left=Math.random()*100+'vw'; d.style.background=COLORS[i%COLORS.length];
+    d.style.animationDuration=(2+Math.random()*2)+'s'; d.style.animationDelay=(Math.random()*.6)+'s';
+    document.body.appendChild(d); setTimeout(()=>d.remove(),5000);
+  }
+}
+
+// ---------- arranque ----------
+(async function init(){
+  render();
+  try{
+    if(me){ await api({type:'me'}); }
+    else { const r=await fetch('/api/state',{cache:'no-store'}); apply(await r.json()); askName(); }
+  }catch(e){ toast('No se pudo conectar, reintentando…'); if(!me) askName(); }
+  setInterval(poll, 4000);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) poll(); });
+})();
+</script>
+</body>
+</html>
