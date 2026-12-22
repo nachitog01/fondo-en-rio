@@ -13,7 +13,7 @@ En vivo: https://fondo-en-rio.vercel.app
 
 ## Publicar cambios
 
-Cada push a `main` se publica solo en Vercel. Las variables `ADMIN_PIN` y `BLOB_READ_WRITE_TOKEN` están configuradas en Vercel, no en el código.
+Cada push a `main` se publica solo en Vercel en un minuto más o menos. Si algo se rompe, avisale a Ignacio para volver a la versión anterior desde Vercel. Las variables `ADMIN_PIN` y `BLOB_READ_WRITE_TOKEN` están configuradas en Vercel, no en el código.
 
 ## Probar en local
 
