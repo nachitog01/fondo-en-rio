@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Fondo en Río 🌴</title>
+<title>La Calesita Awards 🌴</title>
 <meta name="theme-color" content="#ff7a59">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,7 +46,9 @@
   .opt{border:0;border-radius:18px;padding:18px 10px;font:inherit;font-weight:900;font-size:18px;cursor:pointer;color:#fff;
     min-height:76px;transition:transform .08s;box-shadow:0 5px 0 rgba(0,0,0,.2);word-break:break-word}
   .opt:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
-  .opt.a{background:var(--sea)} .opt.b{background:var(--coral)}
+  .opt.a,.col.a{background:var(--sea)} .opt.b,.col.b{background:var(--coral)}
+  .opt.c,.col.c{background:#8a4fff} .opt.d,.col.d{background:#e8850c}
+  .opt.e,.col.e{background:var(--deep)} .opt.f,.col.f{background:var(--pink)}
   .opt.dim{opacity:.4}
   .opt.sel{outline:4px solid var(--ink);outline-offset:2px}
   .opt .tick{display:block;font-size:13px;margin-top:4px}
@@ -57,7 +59,6 @@
 
   .res{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .col{border-radius:18px;padding:12px;color:#fff}
-  .col.a{background:var(--sea)} .col.b{background:var(--coral)}
   .col.lose{background:#2b2b3c}
   .col h3{margin:0 0 4px;font-size:17px;word-break:break-word}
   .col .n{font-family:Bungee,sans-serif;font-size:30px;line-height:1}
@@ -80,8 +81,7 @@
   .big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
   .big:disabled{opacity:.6}
   .stack>*+*{margin-top:10px}
-  .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
-  .vs span{font-family:Bungee,sans-serif;color:#999}
+  #newOpts{display:grid;gap:8px}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   .chip{border:0;border-radius:99px;padding:8px 14px;font:inherit;font-weight:800;background:#f1f1f1;cursor:pointer}
   .chip .x{margin-left:6px;color:#b00020}
@@ -149,7 +149,7 @@
 
 <div class="app">
   <header>
-    <h1>FONDO<br>EN RÍO</h1>
+    <h1>LA CALESITA<br>AWARDS</h1>
     <div class="sub">Votá. Si perdés, fondeás. 🍻🌴</div>
     <div id="hello"></div>
   </header>
@@ -163,6 +163,7 @@
 
 <script>
 const NAMES = ["Goggins","John Cena","Sonny Bill","Messi","Buckethead","Trump","Doble eje","Ragnar","Goku","Tommy Shelby","McGregor","Cartman","ElRubius","Spiderman"];
+const KEYS = ['a','b','c','d','e','f'];
 const COLORS = ["#ff3d7f","#00b4a6","#05668d","#ff5e5b","#2ec27e","#8a4fff","#ff9f1c","#e71d36"];
 
 // ---------- stickers de fondo ----------
@@ -244,7 +245,7 @@ function voteCard(c){
   const btn = (k,label)=>`<button class="opt ${k} ${mine? (mine===k?'sel':'dim') : ''}" onclick="vote('${c.id}','${k}')">${esc(label)}${mine===k?'<span class="tick">✓ Tu voto</span>':''}</button>`;
   return `<div class="card">
     <h2>${esc(c.title)}</h2>
-    <div class="opts">${btn('a',c.a)}${btn('b',c.b)}</div>
+    <div class="opts">${c.opts.map((label,i)=>btn(KEYS[i],label)).join('')}</div>
     <div class="progress">${mine?'¡Listo! Podés cambiar hasta que voten todos. ':''}${c.count}/${c.total} votaron
       <div class="bar"><i style="width:${pct}%"></i></div></div>
     ${c.missing?.length ? `<div class="missing">Faltan: ${c.missing.map(esc).join(', ')}</div>`:''}
@@ -252,28 +253,30 @@ function voteCard(c){
   </div>`;
 }
 
+// gana la única opción más votada y fondea el resto; si empatan arriba, fondean todos
 function outcome(c){
-  const na=c.va.length, nb=c.vb.length;
-  if(na===nb) return {tie:true, losers:[...c.va,...c.vb]};
-  return na>nb ? {win:'a', lose:'b', losers:c.vb} : {win:'b', lose:'a', losers:c.va};
+  const top=Math.max(...c.votes.map(v=>v.length));
+  const winners=c.votes.map((v,i)=>v.length===top?i:-1).filter(i=>i>=0);
+  if(winners.length>1) return {tie:true, losers:c.votes.flat()};
+  return {win:winners[0], losers:c.votes.filter((_,i)=>i!==winners[0]).flat()};
 }
 
 function resultCard(c){
   const o = outcome(c);
-  const col = (k,label,names)=>{
-    const lose = !o.tie && o.lose===k, win = !o.tie && o.win===k;
-    return `<div class="col ${k} ${lose?'lose':''}">
+  const col = (label,names,i)=>{
+    const lose = !o.tie && o.win!==i, win = !o.tie && o.win===i;
+    return `<div class="col ${KEYS[i]} ${lose?'lose':''}">
       <h3>${esc(label)}</h3><div class="n">${names.length}</div>
       <span class="badge">${o.tie?'🤝 Empate':win?'🏆 Ganó':'🍺 Fondea'}</span>
       <ul>${names.map(n=>`<li>${esc(n)}</li>`).join('') || '<li style="opacity:.7">Nadie</li>'}</ul>
     </div>`;
   };
   let f;
-  if(o.tie) f = c.va.length+c.vb.length ? `<div class="fondean"><b>EMPATE 🍻</b>Fondean todos</div>` : '';
+  if(o.tie) f = o.losers.length ? `<div class="fondean"><b>EMPATE 🍻</b>Fondean todos</div>` : '';
   else f = o.losers.length ? `<div class="fondean"><b>🍺 FONDEAN</b>${o.losers.map(esc).join(', ')}</div>` : `<div class="fondean">Nadie votó lo que perdió 😇</div>`;
   return `<div class="card">
     <h2>${esc(c.title)}</h2>
-    <div class="res">${col('a',c.a,c.va)}${col('b',c.b,c.vb)}</div>
+    <div class="res">${c.opts.map((label,i)=>col(label,c.votes[i],i)).join('')}</div>
     ${f}
     ${c.missing?.length ? `<div class="missing">No votaron: ${c.missing.map(esc).join(', ')}</div>`:''}
     ${adminRow(c)}
@@ -299,11 +302,19 @@ function renderAdmin(){
   box.innerHTML = `<div class="card stack">
     <div class="label">⚙️ Admin · Nueva categoría</div>
     <input id="nt" placeholder="Ej: ¿Quién gana una pelea?" maxlength="80">
-    <div class="vs"><input id="na" placeholder="Opción 1" maxlength="40"><span>VS</span><input id="nb" placeholder="Opción 2" maxlength="40"></div>
+    <div id="newOpts">${optInput(1)}${optInput(2)}</div>
+    <button class="mini" id="moreBtn" onclick="moreOpt()">＋ Otra opción</button>
     <button class="big" id="addBtn" onclick="addCat()">➕ Agregar</button>
     <div class="label" style="margin-top:16px">Jugadores (tocá ✕ para sacar a alguien)</div>
     <div class="chips" id="plist">${playersHtml()}</div>
   </div>`;
+}
+function optInput(n){ return `<input class="no" placeholder="Opción ${n}" maxlength="40">`; }
+function moreOpt(){
+  const n=document.querySelectorAll('.no').length;
+  if(n>=KEYS.length) return;
+  $('newOpts').insertAdjacentHTML('beforeend', optInput(n+1));
+  $('moreBtn').hidden = n+1>=KEYS.length;
 }
 function playersHtml(){
   if(!state) return '';
@@ -324,10 +335,10 @@ async function vote(cid,opt){
   busy=false;
 }
 async function addCat(){
-  const title=$('nt').value.trim(), a=$('na').value.trim(), b=$('nb').value.trim();
-  if(!title||!a||!b) return toast('Completá la categoría y las dos opciones');
+  const title=$('nt').value.trim(), opts=[...document.querySelectorAll('.no')].map(i=>i.value.trim()).filter(Boolean);
+  if(!title||opts.length<2) return toast('Completá la categoría y al menos dos opciones');
   $('addBtn').disabled=true;
-  try{ await api({type:'addCat',title,a,b}); $('nt').value=$('na').value=$('nb').value=''; toast('Categoría agregada 🎉'); }
+  try{ await api({type:'addCat',title,opts}); $('nt').value=''; $('newOpts').innerHTML=optInput(1)+optInput(2); $('moreBtn').hidden=false; toast('Categoría agregada 🎉'); }
   catch(e){ toast(e.message); }
   $('addBtn').disabled=false;
 }
