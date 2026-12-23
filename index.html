@@ -82,6 +82,8 @@
   .big:disabled{opacity:.6}
   .stack>*+*{margin-top:10px}
   #newOpts{display:grid;gap:8px}
+  .orow{display:flex;gap:8px;align-items:center}
+  .orow:first-child:nth-last-child(2) .mini,.orow:first-child:nth-last-child(2)~.orow .mini{display:none}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   .chip{border:0;border-radius:99px;padding:8px 14px;font:inherit;font-weight:800;background:#f1f1f1;cursor:pointer}
   .chip .x{margin-left:6px;color:#b00020}
@@ -309,12 +311,22 @@ function renderAdmin(){
     <div class="chips" id="plist">${playersHtml()}</div>
   </div>`;
 }
-function optInput(n){ return `<input class="no" placeholder="Opción ${n}" maxlength="40">`; }
+function optInput(n){ return `<div class="orow"><input class="no" placeholder="Opción ${n}" maxlength="40"><button class="mini danger" aria-label="Quitar opción" onclick="delOpt(this)">✕</button></div>`; }
+function syncOpts(){
+  const inputs=document.querySelectorAll('.no');
+  inputs.forEach((el,i)=>el.placeholder=`Opción ${i+1}`);
+  $('moreBtn').hidden = inputs.length>=KEYS.length;
+}
 function moreOpt(){
   const n=document.querySelectorAll('.no').length;
   if(n>=KEYS.length) return;
   $('newOpts').insertAdjacentHTML('beforeend', optInput(n+1));
-  $('moreBtn').hidden = n+1>=KEYS.length;
+  syncOpts();
+}
+function delOpt(btn){
+  if(document.querySelectorAll('.no').length<=2) return;
+  btn.parentNode.remove();
+  syncOpts();
 }
 function playersHtml(){
   if(!state) return '';
@@ -338,7 +350,7 @@ async function addCat(){
   const title=$('nt').value.trim(), opts=[...document.querySelectorAll('.no')].map(i=>i.value.trim()).filter(Boolean);
   if(!title||opts.length<2) return toast('Completá la categoría y al menos dos opciones');
   $('addBtn').disabled=true;
-  try{ await api({type:'addCat',title,opts}); $('nt').value=''; $('newOpts').innerHTML=optInput(1)+optInput(2); $('moreBtn').hidden=false; toast('Categoría agregada 🎉'); }
+  try{ await api({type:'addCat',title,opts}); $('nt').value=''; $('newOpts').innerHTML=optInput(1)+optInput(2); syncOpts(); toast('Categoría agregada 🎉'); }
   catch(e){ toast(e.message); }
   $('addBtn').disabled=false;
 }
