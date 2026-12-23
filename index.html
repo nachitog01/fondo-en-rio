@@ -66,17 +66,12 @@
   .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sea),var(--green));border-radius:99px}
   .missing{font-size:13px;color:#777;margin-top:6px}
 
-  .res{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .col{border-radius:18px;padding:12px;color:#fff}
-  .col.lose{background:#2b2b3c}
-  .col h3{margin:0 0 4px;font-size:17px;word-break:break-word}
-  .col .n{font-family:Bungee,sans-serif;font-size:30px;line-height:1}
-  .badge{display:inline-block;font-weight:900;font-size:12px;padding:3px 8px;border-radius:99px;margin:6px 0;background:#fff;color:var(--ink)}
-  .lose .badge{background:var(--sun)}
-  .col ul{list-style:none;padding:0;margin:6px 0 0;font-weight:800;font-size:15px}
-  .col li{padding:2px 0}
-  .fondean{margin-top:12px;background:var(--sun);border-radius:16px;padding:12px;font-weight:900;text-align:center;font-size:17px}
-  .fondean b{font-family:Bungee,sans-serif;display:block;font-size:22px}
+  .rank{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+  .rank li{display:flex;align-items:center;gap:12px;background:#f3f3f6;border-radius:16px;padding:12px 14px;font-weight:900}
+  .rank li.first{background:var(--sun);font-size:19px}
+  .rank .pos{font-family:Bungee,sans-serif;min-width:34px;text-align:center}
+  .rank .name{flex:1;word-break:break-word}
+  .rank .n{font-size:14px;white-space:nowrap}
 
   .admin-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:2px dashed #ddd}
   .mini{border:0;border-radius:12px;padding:8px 12px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;background:#eee}
@@ -161,7 +156,7 @@
 <div class="app">
   <header>
     <h1>LA CALESITA<br>AWARDS</h1>
-    <div class="sub">Votá. Si perdés, fondeás. 🍻🌴</div>
+    <div class="sub">Votá y mirá el ranking 🏆🌴</div>
     <div id="hello"></div>
   </header>
   <div id="adminBox"></div>
@@ -264,32 +259,22 @@ function voteCard(c){
   </div>`;
 }
 
-// gana la única opción más votada y fondea el resto; si empatan arriba, fondean todos
-function outcome(c){
-  const top=Math.max(...c.votes.map(v=>v.length));
-  const winners=c.votes.map((v,i)=>v.length===top?i:-1).filter(i=>i>=0);
-  if(winners.length>1) return {tie:true, losers:c.votes.flat()};
-  return {win:winners[0], losers:c.votes.filter((_,i)=>i!==winners[0]).flat()};
+// ordena por votos; los empatados comparten puesto
+function ranking(c){
+  const rows=c.opts.map((label,i)=>({label,n:c.votes[i]})).sort((x,y)=>y.n-x.n);
+  rows.forEach(r=>r.pos=1+rows.filter(o=>o.n>r.n).length);
+  return rows;
 }
 
 function resultCard(c){
-  const o = outcome(c);
-  const col = (label,names,i)=>{
-    const lose = !o.tie && o.win!==i, win = !o.tie && o.win===i;
-    return `<div class="col ${KEYS[i]} ${lose?'lose':''}">
-      <h3>${esc(label)}</h3><div class="n">${names.length}</div>
-      <span class="badge">${o.tie?'🤝 Empate':win?'🏆 Ganó':'🍺 Fondea'}</span>
-      <ul>${names.map(n=>`<li>${esc(n)}</li>`).join('') || '<li style="opacity:.7">Nadie</li>'}</ul>
-    </div>`;
-  };
-  let f;
-  if(o.tie) f = o.losers.length ? `<div class="fondean"><b>EMPATE 🍻</b>Fondean todos</div>` : '';
-  else f = o.losers.length ? `<div class="fondean"><b>🍺 FONDEAN</b>${o.losers.map(esc).join(', ')}</div>` : `<div class="fondean">Nadie votó lo que perdió 😇</div>`;
+  const items = ranking(c).map(r=>`<li class="${r.pos===1?'first':''}">
+      <span class="pos">${['🥇','🥈','🥉'][r.pos-1]||r.pos+'°'}</span>
+      <span class="name">${esc(r.label)}</span>
+      <span class="n">${r.n} ${r.n===1?'voto':'votos'}</span>
+    </li>`).join('');
   return `<div class="card">
     <h2>${esc(c.title)}</h2>
-    <div class="res">${c.opts.map((label,i)=>col(label,c.votes[i],i)).join('')}</div>
-    ${f}
-    ${c.missing?.length ? `<div class="missing">No votaron: ${c.missing.map(esc).join(', ')}</div>`:''}
+    <ol class="rank">${items}</ol>
     ${adminRow(c)}
   </div>`;
 }
@@ -297,7 +282,7 @@ function resultCard(c){
 function adminRow(c){
   if(!pin) return '';
   return `<div class="admin-row">
-    ${!c.done?`<button class="mini go" onclick="adm('reveal','${c.id}','¿Mostrar resultados ya, aunque falte gente?')">👀 Revelar ya</button>`:''}
+    <button class="mini go" onclick="editCat('${c.id}')">✏️ Editar</button>
     <button class="mini" onclick="adm('resetCat','${c.id}','¿Borrar los votos de esta categoría y votar de nuevo?')">🔄 Reiniciar</button>
     <button class="mini danger" onclick="adm('delCat','${c.id}','¿Borrar esta categoría?')">🗑️ Borrar</button>
   </div>`;
@@ -311,16 +296,17 @@ function renderAdmin(){
   }
   box.dataset.on='1';
   box.innerHTML = `<div class="card stack">
-    <div class="label">⚙️ Admin · Nueva categoría</div>
+    <div class="label" id="formLabel">⚙️ Admin · Nueva categoría</div>
     <input id="nt" placeholder="Ej: ¿Quién gana una pelea?" maxlength="80">
     <div id="newOpts">${optInput(1)}${optInput(2)}</div>
     <button class="mini" id="moreBtn" onclick="moreOpt()">＋ Otra opción</button>
-    <button class="big" id="addBtn" onclick="addCat()">➕ Agregar</button>
+    <button class="big" id="addBtn" onclick="saveCat()">➕ Agregar</button>
+    <button class="mini" id="cancelBtn" onclick="resetForm()" hidden>Cancelar edición</button>
     <div class="label" style="margin-top:16px">Jugadores (tocá ✕ para sacar a alguien)</div>
     <div class="chips" id="plist">${playersHtml()}</div>
   </div>`;
 }
-function optInput(n){ return `<div class="orow"><input class="no" placeholder="Opción ${n}" maxlength="40"><button class="mini danger" aria-label="Quitar opción" onclick="delOpt(this)">✕</button></div>`; }
+function optInput(n,value='',from=-1){ return `<div class="orow"><input class="no" placeholder="Opción ${n}" maxlength="40" value="${esc(value)}" data-from="${from}"><button class="mini danger" aria-label="Quitar opción" onclick="delOpt(this)">✕</button></div>`; }
 function syncOpts(){
   const inputs=document.querySelectorAll('.no');
   inputs.forEach((el,i)=>el.placeholder=`Opción ${i+1}`);
@@ -355,11 +341,33 @@ async function vote(cid,opt){
   catch(e){ toast(e.message); }
   busy=false;
 }
-async function addCat(){
-  const title=$('nt').value.trim(), opts=[...document.querySelectorAll('.no')].map(i=>i.value.trim()).filter(Boolean);
+let editing=null;
+function setForm(cat){
+  editing = cat?.id || null;
+  $('formLabel').textContent = cat ? '✏️ Admin · Editar categoría' : '⚙️ Admin · Nueva categoría';
+  $('addBtn').textContent = cat ? '💾 Guardar cambios' : '➕ Agregar';
+  $('cancelBtn').hidden = !cat;
+  $('nt').value = cat?.title || '';
+  $('newOpts').innerHTML = cat ? cat.opts.map((o,i)=>optInput(i+1,o,i)).join('') : optInput(1)+optInput(2);
+  syncOpts();
+}
+function resetForm(){ setForm(null); }
+function editCat(cid){
+  const c=state.cats.find(x=>x.id===cid);
+  if(!c) return;
+  setForm(c);
+  $('adminBox').scrollIntoView({behavior:'smooth'});
+}
+async function saveCat(){
+  const rows=[...document.querySelectorAll('.no')].map(i=>({t:i.value.trim(),from:+i.dataset.from})).filter(r=>r.t);
+  const title=$('nt').value.trim(), opts=rows.map(r=>r.t);
   if(!title||opts.length<2) return toast('Completá la categoría y al menos dos opciones');
   $('addBtn').disabled=true;
-  try{ await api({type:'addCat',title,opts}); $('nt').value=''; $('newOpts').innerHTML=optInput(1)+optInput(2); syncOpts(); toast('Categoría agregada 🎉'); }
+  try{
+    if(editing){ await api({type:'editCat',cid:editing,title,opts,from:rows.map(r=>r.from)}); toast('Cambios guardados ✅'); }
+    else { await api({type:'addCat',title,opts}); toast('Categoría agregada 🎉'); }
+    resetForm();
+  }
   catch(e){ toast(e.message); }
   $('addBtn').disabled=false;
 }
@@ -374,7 +382,7 @@ async function kick(pid,name){
 function logout(){ me=null; LS.set('fr_me',null); myVotes={}; LS.set('fr_votes',{}); askName(); render(); }
 
 $('adminBtn').onclick = async ()=>{
-  if(pin){ pin=null; LS.set('fr_pin',null); $('adminBox').dataset.on=''; render(); return; }
+  if(pin){ pin=null; editing=null; LS.set('fr_pin',null); $('adminBox').dataset.on=''; render(); return; }
   const p = prompt('Código de admin');
   if(!p) return;
   pin=p.trim();
@@ -413,15 +421,13 @@ function celebrate(){
   const fresh = done.find(c=>!seen.includes(c.id));
   if(!fresh || $('modal').innerHTML) return;
   seen.push(fresh.id); LS.set('fr_seen',seen);
-  const o = outcome(fresh);
-  const iLose = me && o.losers.includes(me.name);
+  const top = ranking(fresh).filter(r=>r.pos===1);
   confetti();
   $('modal').innerHTML = `<div class="overlay" onclick="this.parentNode.innerHTML=''"><div class="pop">
     <div style="font-weight:900;color:#888">${esc(fresh.title)}</div>
-    <div class="t" style="margin-top:8px">${o.tie?'EMPATE 🍻':'🍺 FONDEAN'}</div>
-    <div class="names">${o.tie?'Fondean todos':o.losers.length?o.losers.map(esc).join(', '):'Nadie 😇'}</div>
-    ${iLose?'<div style="font-weight:900;color:var(--pink)">¡Vos también! Arriba ese vaso 🍻</div>':''}
-    <button class="big" style="margin-top:16px">VER RESULTADOS</button>
+    <div class="t" style="margin-top:8px">${top.length>1?'EMPATE 🤝':'🏆 GANADOR'}</div>
+    <div class="names">${top.map(r=>esc(r.label)).join(', ')}</div>
+    <button class="big" style="margin-top:16px">VER RANKING</button>
   </div></div>`;
 }
 function confetti(){
