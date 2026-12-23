@@ -1,4 +1,4 @@
-import { readRaw, publicState, invalidate, ops, newId } from '../lib/store.js';
+import { readRaw, publicState, invalidate, ops, newId, KEYS } from '../lib/store.js';
 
 const clean = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
@@ -29,15 +29,19 @@ export default async function handler(req, res) {
         const st = publicState(raw).cats.find((c) => c.id === b.cid);
         if (!cat) return res.status(404).json({ error: 'Esa categoría ya no existe' });
         if (st.done) return res.status(400).json({ error: 'Ya se cerró la votación' });
-        if (b.opt !== 'a' && b.opt !== 'b') return res.status(400).json({ error: 'Opción inválida' });
+        if (!KEYS.slice(0, cat.opts.length).includes(b.opt)) return res.status(400).json({ error: 'Opción inválida' });
         await ops.vote(b.cid, me, b.opt);
         break;
       }
       case 'checkPin': break;
       case 'addCat': {
-        const c = { title: clean(b.title, 80), a: clean(b.a, 40), b: clean(b.b, 40) };
-        if (!c.title || !c.a || !c.b) return res.status(400).json({ error: 'Completá la categoría y las dos opciones' });
-        await ops.addCat(c);
+        const opts = (Array.isArray(b.opts) ? b.opts : []).map((o) => clean(o, 40)).filter(Boolean);
+        const c = { title: clean(b.title, 80), opts };
+        if (!c.title || opts.length < 2) return res.status(400).json({ error: 'Completá la categoría y al menos dos opciones' });
+        if (opts.length > KEYS.length) return res.status(400).json({ error: `Máximo ${KEYS.length} opciones` });
+        const path = ops.catPath(c);
+        if (path.length > 900) return res.status(400).json({ error: 'Texto muy largo, acortá las opciones' });
+        await ops.addCat(path);
         break;
       }
       case 'delCat': await ops.delCat(raw, b.cid); break;
